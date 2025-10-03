@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Online Event Ticket Booking Platform</title>
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Roboto&display=swap" rel="stylesheet">
+  <style>
+    :root {
+  --bg-page: #f4f7fa;
+  --bg-header: #2c3e50;
+  --bg-accent: #1abc9c;
+  --text-light: #ffffff;
+  --text-dark: #34495e;
+  --nav-height: 60px;
+  --card-height: 320px;
+  --card-img-height: 200px;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: 'Roboto', sans-serif;
+  background: var(--bg-page);
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+header {
+  background: var(--bg-header);
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: var(--nav-height);
+}
+.site-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.search-bar {
+  position: relative;
+}
+.search-bar input {
+  padding: 0.5rem 3rem 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+.search-bar .icon {
+  position: absolute;
+  right: 3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  background: url('https://cdn-icons-png.flaticon.com/512/622/622669.png') no-repeat center/contain;
+  opacity: 0.7;
+}
+.search-bar button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--bg-accent);
+  border: none;
+  color: var(--text-light);
+  padding: 0 1rem;
+  border-radius: 0 4px 4px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.region {
+  font-size: 0.9rem;
+}
+
+nav {
+  background: var(--bg-header);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.nav-list {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  list-style: none;
+  height: var(--nav-height);
+  align-items: center;
+}
+.nav-list a {
+  color: var(--text-light);
+  font-weight: 500;
+  text-decoration: none;
+  position: relative;
+  padding: 0.5rem;
+  transition: color 0.2s;
+}
+.nav-list a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  background: var(--bg-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+.nav-list a:hover {
+  color: var(--bg-accent);
+}
+.nav-list a:hover::after {
+  transform: scaleX(1);
+}
+
+.carousel {
+  position: relative;
+  overflow: hidden;
+  margin: 2rem 0;
+  width: 100%;
+  height: 300px;
+}
+.carousel-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s ease;
+}
+.carousel-slide {
+  min-width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+.top-rated {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin: 3rem 2rem;
+}
+.rating-card {
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  height: var(--card-height);
+  transition: transform 0.2s;
+  cursor: pointer;
+}
+.rating-card:hover {
+  transform: translateY(-5px);
+}
+.rating-card img {
+  width: 100%;
+  height: var(--card-img-height);
+  object-fit: cover;
+}
+.rating-card .name {
+  margin: 0.75rem 0;
+  font-weight: 600;
+  color: var(--text-dark);
+  flex-grow: 1;
+}
+.rating-card .stars {
+  color: gold;
+  margin-bottom: 1rem;
+}
+
+.quote {
+  font-style: italic;
+  text-align: center;
+  color: #555;
+  margin: 3rem 1rem;
+  position: relative;
+  font-size: 1.2rem;
+}
+.quote::before,
+.quote::after {
+  content: '"';
+  font-size: 3rem;
+  color: var(--bg-accent);
+  position: absolute;
+}
+.quote::before { left: -1rem; top: -0.5rem; }
+.quote::after  { right: -1rem; bottom: -0.5rem; }
+
+.graph-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+section.category {
+  margin: 3rem 2rem;
+}
+section.category h3 {
+  color: var(--bg-accent);
+  margin-bottom: 1rem;
+  font-size: 1.6rem;
+  font-family: 'Inter', sans-serif;
+  border-bottom: 3px solid var(--bg-accent);
+  display: inline-block;
+  padding-bottom: 0.25rem;
+}
+.item-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.item-card {
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+.item-card:hover {
+  transform: translateY(-5px);
+}
+.item-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+.item-card .info {
+  padding: 0.75rem;
+  flex-grow: 1;
+}
+.item-card .info h4 {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-dark);
+}
+.item-card .info p {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+/* --- Modal & Booking Styles --- */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal {
+  background: #fff;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 800px;
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 1rem 1.5rem;
+  position: relative;
+}
+.modal-header {
+  display: flex;
+  justify-content: flex-end;
+}
+#modalClose {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.modal-content h2 {
+  margin-top: 0;
+}
+/* Increased image size */
+.modal-content img {
+  display: block;
+  margin: 0 auto 1rem;
+  width: auto;
+  max-width: 400px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.item-list {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1rem;
+}
+.item-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.item-list li img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.venue-list {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1rem;
+}
+.venue-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ccc;
+  cursor: pointer;
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  margin-bottom: 1rem;
+}
+.seat {
+  padding: 0.5rem;
+  background: #eee;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.seat.selected {
+  background: var(--bg-accent);
+  color: #fff;
+}
+#costDiv {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+#payContainer h3 {
+  margin-bottom: 0.5rem;
+}
+#payContainer div {
+  margin-bottom: 0.5rem;
+}
+#payContainer button {
+  padding: 0.5rem 1rem;
+  background: var(--bg-accent);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .header-controls { gap: 1rem; }
+  .carousel { height: 200px; }
+  .top-rated { grid-template-columns: 1fr; margin: 1.5rem 1rem; }
+}
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="site-name">ONLINE EVENT TICKET BOOKING PLATFORM</div>
+    <div class="header-controls">
+      <div class="search-bar">
+        <input type="text" placeholder="Search events…">
+        <span class="icon"></span>
+        <button>Go</button>
+      </div>
+      <div class="region">Region: <strong>Bangalore</strong></div>
+    </div>
+  </header>
+
+  <nav>
+    <ul class="nav-list">
+      <li><a href="http://localhost:4000">Sports</a></li>
+      <li><a href="http://localhost:5001">Theatre & Performing Arts</a></li>
+      <li><a href="http://localhost:6002">Concerts</a></li>
+      <li><a href="http://localhost:7003">Conferences & Seminars</a></li>
+      <li><a href="http://localhost:8004">Festivals & Cultural Events</a></li>
+      <li><a href="http://localhost:9005">Workshops</a></li>
+      <li><a href="http://localhost:3000">Movies</a></li>
+    </ul>
+  </nav>
+
+  <!-- Carousel -->
+  <div class="carousel">
+    <div class="carousel-track">
+      <div class="carousel-slide" style="background-image:url('./two.jpg');"></div>
+      <div class="carousel-slide" style="background-image:url('./one1.jpg');"></div>
+      <div class="carousel-slide" style="background-image:url('http://www.anandtravel.com/wp-content/uploads/2021/04/banner1.jpg');"></div>
+      <div class="carousel-slide" style="background-image:url('./three.jpg');"></div>
+      <div class="carousel-slide" style="background-image:url('./four.jpg');"></div>
+    </div>
+  </div>
+  <!-- Top Rated -->
+  <section class="top-rated">
+    
+    <div class="rating-card">
+      <img src="https://djtalkies.com/Image/movie/2632_wide.jpg" alt="Top Movie">
+      <div class="name">Top Movie </div>
+      Banadariyali - Kannada
+      <div class="stars">★★★★★</div>
+      Blockbuster film!
+    </div>
+    <div class="rating-card">
+      <img src="https://staticg.sportskeeda.com/editor/2022/03/46977-16465795855017-1920.jpg" alt="Top Sport">
+      <div class="name">Top Sport</div>
+      RCB VS CSK
+      <div class="stars">★★★★☆</div>
+      Thrilling matches.
+    </div>
+    <div class="rating-card">
+      <img src="https://wallpapercave.com/wp/wp8816516.jpg" alt="Top Cultural">
+      <div class="name">Top Cultural  </div>
+      Bharatanatya
+      <div class="stars">★★★★☆</div>
+      Inspiring events.
+    </div>
+    <div class="rating-card">
+      <img src="https://acornlms.com/wp-content/uploads/2022/07/consultant-running-a-small-workshop-with-a-team-of-employees-scaled.jpg" alt="Top Workshop">
+      <div class="name">Top Workshop </div>
+      Self Development
+      <div class="stars">★★★☆☆</div>
+      Hands‑on learning.
+    </div>
+  </section>
+
+  <!-- Quote -->
+  <div class="quote">
+    Experiences are the world’s greatest currency—invest in yourself.
+  </div>
+
+  <!-- Booking Graph -->
+  <div class="graph-container">
+    <canvas id="bookingChart" height="100"></canvas>
+  </div>
+
+  <!-- All 7 Categories -->
+
+  <section class="category">
+    <h3>Sports</h3>
+    <div class="item-grid">
+      <div class="item-card">
+        <img src="https://static.independent.co.uk/2023/10/12/09/SEI175570058%20(1).jpg" alt="Cricket">
+        <div class="info"><h4>Cricket World Cup</h4><p>International tournament.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://cms.qz.com/wp-content/uploads/2016/12/football.jpg?quality=75&strip=all&w=1600&h=900" alt="Football">
+        <div class="info"><h4>Champions League</h4><p>Top European clubs.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://sportsgeeks.net/wp-content/uploads/2021/03/Sania-Mirza-2048x1152.jpg" alt="Tennis">
+        <div class="info"><h4>Grand Slam Finals</h4><p>Elite players compete.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://cdn.zeebiz.com/sites/default/files/2023/05/26/244379-vs47olhppbnhzdfewld5fifsg4.jpg" alt="Racing">
+        <div class="info"><h4>Formula 1 GP</h4><p>High‑speed racing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="category">
+    <h3>Theatre & Performing Arts</h3>
+    <div class="item-grid">
+      <div class="item-card">
+        <img src="https://en-media.thebetterindia.com/uploads/2016/12/madhyam-fb-1.jpg" alt="Play">
+        <div class="info"><h4>Broadway Musical</h4><p>Live singing & drama.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://img.freepik.com/premium-photo/indian-dance-hd-8k-wallpaper-stock-photographic-image_890746-131086.jpg" alt="Dance">
+        <div class="info"><h4>Ballet Night</h4><p>Classical dance show.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://starsunfolded.com/wp-content/uploads/2017/03/Abhishek-Upmanyu2.jpg" alt="Comedy">
+        <div class="info"><h4>Stand‑up Comedy</h4><p>Laugh‑out‑loud acts.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://mediaindia.eu/wp-content/uploads/2017/03/Tamasha-Folk-Theatre-The-dying-folk-art-form-of-Maharashtra_f899139df5e1059396431415e770c6dd.jpg" alt="Drama">
+        <div class="info"><h4>Shakespeare Fest</h4><p>Timeless plays.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="category">
+    <h3>Concerts</h3>
+    <div class="item-grid">
+      <div class="item-card">
+        <img src="https://wallpapercave.com/wp/wp7126218.jpg" alt="Rock">
+        <div class="info"><h4>Rock Legends</h4><p>Energizing live show.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://media.insider.in/image/upload/c_crop,g_custom/v1572349770/an34bttpgu9pvgoe2csu.jpg" alt="Jazz">
+        <div class="info"><h4>Jazz Evening</h4><p>Soulful sax solos.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://wallpapercave.com/wp/wp4035975.jpg" alt="Pop">
+        <div class="info"><h4>Pop Star Live</h4><p>Chart‑topping hits.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://i.pinimg.com/736x/60/d9/13/60d9131381a5a69b7c4d3a2e66e12f59--hindustani-classical-music-rajasthan-india.jpg" alt="Orchestra">
+        <div class="info"><h4>Symphony Orchestra</h4><p>Grand classical performance.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="category">
+    <h3>Conferences & Seminars</h3>
+    <div class="item-grid">
+      <div class="item-card">
+        <img src="https://www.millertanner.com/wp-content/uploads/2022/05/shutterstock_758264113.jpg" alt="Tech">
+        <div class="info"><h4>Global Tech Summit</h4><p>Latest innovations.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://cdn.dnaindia.com/sites/default/files/styles/full/public/2019/08/07/856908-business-conference-istock.jpg" alt="Business">
+        <div class="info"><h4>Business Forum</h4><p>Industry leaders speak.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://www.mynutritionclinic.com.au/wp-content/uploads/2020/08/IMG_7758-1200x800.jpg" alt="Health">
+        <div class="info"><h4>Health Symposium</h4><p>Medical breakthroughs.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://iviglobaleducation.com/wp-content/uploads/congresos.jpg" alt="Education">
+        <div class="info"><h4>Edu Seminar</h4><p>Future of learning.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="category">
+    <h3>Festivals & Cultural Events</h3>
+    <div class="item-grid">
+      <div class="item-card">
+        <img src="https://www.onthegotours.com/repository/Holi-new-main-image-2020--girl-covered-in-paint-773711580990845_crop_1280_1024.jpg" alt="Holi">
+        <div class="info"><h4>Holi Festival</h4><p>Colors & joy.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://e-pao.org/galleries/images/Movies/2024/NEIFF_3_2/NE_Film_2024_2_6.jpg" alt="Film">
+        <div class="info"><h4>Film Festival</h4><p>World cinema.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://w0.peakpx.com/wallpaper/930/354/HD-wallpaper-festival-of-lights-art-festival-fantasy-luminos-ellysiumn-lantern-sky-lights-water.jpg" alt="Art">
+        <div class="info"><h4>Art Expo</h4><p>Creative showcases.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://wallpapercave.com/wp/wp4223730.jpg" alt="Carnival">
+        <div class="info"><h4>Music Carnival</h4><p>Cultural beats.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="category">
+    <h3>Workshops</h3>
+    <div class="item-grid">
+      <div class="item-card">
+        <img src="http://www.baltana.com/files/wallpapers-2/Photography-HD-Photos-05025.jpg" alt="Photo">
+        <div class="info"><h4>Photography 101</h4><p>Capture the world.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://cdn.pixabay.com/photo/2023/04/20/10/19/coding-7939372_1280.jpg" alt="Code">
+        <div class="info"><h4>Coding Bootcamp</h4><p>Learn to program.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://png.pngtree.com/background/20230426/original/pngtree-flames-in-wok-with-pan-on-stove-picture-image_2480334.jpg" alt="Cooking">
+        <div class="info"><h4>Cooking Masterclass</h4><p>Gourmet recipes.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://c1.wallpaperflare.com/preview/327/214/363/lifestyle-working-arts-crafts.jpg" alt="Craft">
+        <div class="info"><h4>Art & Craft</h4><p>DIY creativity.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="category">
+    <h3>Movies</h3>
+    <div class="item-grid">
+      <div class="item-card">
+        <img src="https://www.uniquenewsonline.com/wp-content/uploads/2024/01/Kabzaa-Prime-Video--1024x683.webp" alt="Action">
+        <div class="info"><h4>Action Thriller</h4><p>Edge‑of‑seat ride.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://djtalkies.com/Image/movie/2486_wide.jpg" alt="Romantic">
+        <div class="info"><h4>Romantic Drama</h4><p>Love story.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://spaces.filmstories.co.uk/uploads/2019/11/invasion-planet-earth-scaled.jpeg" alt="Sci‑Fi">
+        <div class="info"><h4>Sci‑Fi Epic</h4><p>Beyond imagination.</p></div>
+      </div>
+      <div class="item-card">
+        <img src="https://cdn.wallpapersafari.com/53/79/ajwtby.jpg" alt="Animation">
+        <div class="info"><h4>Animated Feature</h4><p>Fun for all ages.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal for details & booking -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <button id="modalClose">×</button>
+      </div>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+<!-- 1) html2canvas (required by jsPDF.html) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- 2) jsPDF UMD build -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- 3) Chart.js for your booking graph -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // Carousel auto‐slide
+  const track = document.querySelector('.carousel-track');
+  let idx = 0;
+  setInterval(() => {
+    idx = (idx + 1) % track.children.length;
+    track.style.transform = `translateX(-${idx * 100}%)`;
+  }, 3000);
+
+  // Booking bar chart
+  const ctx = document.getElementById('bookingChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Movie A','Sport B','Concert C','Fest D','Workshop E'],
+      datasets: [{
+        label: 'Bookings',
+        data: [120,95,75,60,45],
+        backgroundColor: 'rgba(26,188,156,0.7)'
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Core event data
+  const eventData = {
+    'Top Movie': {
+      title:'Top Movie',
+      image:'https://djtalkies.com/Image/movie/2632_wide.jpg',
+      items:[
+        { role:'Director', name:'Preetham Gubbi', img:'./preetham.jpg' },
+        { role:'Actor',    name:'Golden Star Ganesh', img:'./ganesh.jpg' },
+        { role:'Actress',  name:'Reshma', img:'./reeshma.jpg' },
+        { role:'Cinematographer', name:'Bhuvan', img:'./bhuvan.jpeg' },
+        { role:'Editor',   name:'Srikanth', img:'./editor.jpeg' }
+      ],
+      venues:['Veersh Cinema, Magadi Road','Narthaki Cinema, Majestic','Navarang Theatre, Rajajinagar'],
+      price:100
+    },
+    'Top Sport': {
+      title:'Top Sport',
+      image:'https://staticg.sportskeeda.com/editor/2022/03/46977-16465795855017-1920.jpg',
+      items:[
+        { name:'Virat Kohli', img:'./virat.jpeg' },
+        { name:'Rajat Patidar', img:'./rajath.jpeg' },
+        { name:'Devdath Padical', img:'./devdath.jpg' }
+      ],
+      venues:['Chinnaswamy Stadium'],
+      price:500
+    },
+    'Top Cultural': {
+      title:'Top Cultural',
+      image:'https://wallpapercave.com/wp/wp8816516.jpg',
+      items:[
+        { name:'Aishwarya Bhat', img:'./cul1.jpg' },
+        { name:'Sneha Rayan',    img:'./cul2.webp' }
+      ],
+      venues:['Ranga Shankara','Ravindra Kalashetra'],
+      price:120
+    },
+    'Top Workshop': {
+      title:'Top Workshop',
+      image:'https://acornlms.com/wp-content/uploads/2022/07/consultant-running-a-small-workshop-with-a-team-of-employees-scaled.jpg',
+      items:[
+        { name:'Madhu Sudhan', img:'./work1.jpeg' },
+        { name:'Reshma',       img:'./work2.jpeg' }
+      ],
+      venues:['Downtown Conference Hall','Tech Hub Center'],
+      price:100
+    }
+  };
+
+  // state
+  let currentEventKey = '', selectedCategory = '', showTime = '', showDate = '', selectedVenue = '';
+
+  // modal refs
+  const overlay = document.getElementById('modalOverlay');
+  const content = document.getElementById('modalContent');
+
+  // attach click handlers
+  document.querySelectorAll('.rating-card, .item-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const nameEl = card.querySelector('.name') || card.querySelector('.info h4');
+      const key = nameEl.innerText.trim();
+      selectedCategory = card.closest('section.category')?.querySelector('h3')?.innerText || '';
+      openModal(key, card);
+    });
+  });
+  document.getElementById('modalClose').onclick = closeModal;
+  overlay.onclick = e => { if (e.target === overlay) closeModal(); };
+
+  // open booking modal
+  function openModal(key, cardEl) {
+    if (!eventData[key]) {
+      eventData[key] = {
+        title: key,
+        image: cardEl.querySelector('img').src,
+        items: [],
+        venues: ['Main Venue'],
+        price: 100
+      };
+    }
+    currentEventKey = key;
+    showTime = showDate = selectedVenue = '';
+    const d = eventData[key];
+    content.innerHTML = `
+      <h2>${d.title}</h2>
+      <img src="${d.image}" style="display:block;margin:0 auto 1rem;max-width:300px;border-radius:8px;">
+      <ul style="display:flex;gap:1rem;list-style:none;padding:1rem 0;">
+        ${d.items.map(it=>`
+          <li style="text-align:center;">
+            <img src="${it.img}" style="width:50px;height:50px;border-radius:50%;"><br>
+            ${it.role?it.role+':':''} ${it.name}
+          </li>`).join('')}
+      </ul>
+      <h3>Venues</h3>
+      <ul style="list-style:none;padding:0;margin-bottom:1rem;">
+        ${d.venues.map(v=>`
+          <li style="padding:.5rem 0;border-top:1px solid #eee;cursor:pointer;"
+              onclick="handleVenueSelection('${v.replace(/'/g,"\\'")}')">${v}</li>`).join('')}
+      </ul>
+      <div id="seatContainer"></div>
+      <div id="payContainer" style="margin-top:1rem;"></div>
+    `;
+    overlay.style.display = 'flex';
+  }
+
+  function closeModal() {
+    overlay.style.display = 'none';
+    content.innerHTML = '';
+  }
+
+  // venue → timing/date + seats
+  function handleVenueSelection(venue) {
+    selectedVenue = venue;
+    const cont = document.getElementById('seatContainer');
+    const today = new Date(),
+          dd = String(today.getDate()).padStart(2,'0'),
+          mm = String(today.getMonth()+1).padStart(2,'0'),
+          yyyy = today.getFullYear();
+    const minDate = `${yyyy}-${mm}-${dd}`;
+    const maxObj = new Date(today); maxObj.setDate(maxObj.getDate()+5);
+    const dd2 = String(maxObj.getDate()).padStart(2,'0'),
+          mm2 = String(maxObj.getMonth()+1).padStart(2,'0'),
+          maxDate = `${yyyy}-${mm2}-${dd2}`;
+
+    let html = `<h3>${venue}</h3><div style="display:flex;gap:1rem;flex-wrap:wrap;">`;
+
+    // decide if ask time+date
+    const needsDateTime = 
+      ['Top Movie','Top Cultural'].includes(currentEventKey)
+      || selectedCategory === 'Movies'
+      || selectedCategory === 'Theatre & Performing Arts';
+
+    if (needsDateTime) {
+      html += `
+        <div style="flex:1;min-width:200px;">
+          <label>Show Timing</label>
+          <div id="timingOptions" style="display:flex;gap:.5rem;margin-top:.5rem;"></div>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label>Show Date</label>
+          <input type="date" id="showDate" style="width:100%;margin-top:.5rem;"
+                 min="${minDate}" max="${maxDate}">
+        </div>`;
+    } else if (currentEventKey==='Top Sport') {
+      showTime = '5:30 PM';
+      showDate = `${dd}-${mm}-${yyyy}`;
+      html += `
+        <div style="flex:1;min-width:200px;">
+          <label>Match Start Time</label>
+          <div style="margin-top:.5rem;">5:30 PM</div>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label>Show Date</label>
+          <div style="margin-top:.5rem;">${dd}-${mm}-${yyyy}</div>
+        </div>`;
+    } else {
+      showDate = `${dd}-${mm}-${yyyy}`;
+      html += `
+        <div style="flex:1;min-width:200px;">
+          <label>Show Date</label>
+          <div style="margin-top:.5rem;">${dd}-${mm}-${yyyy}</div>
+        </div>`;
+    }
+
+    html += `</div>
+      <button id="proceedBtn" style="margin-top:1rem;padding:.5rem 1rem;
+        background:var(--bg-accent);color:#fff;border:none;cursor:pointer;">
+        Proceed
+      </button>`;
+    cont.innerHTML = html;
+
+    if (needsDateTime) {
+      ['Morning','Afternoon','Evening','Night'].forEach(t=>{
+        const b = document.createElement('button');
+        b.innerText = t;
+        b.style = `padding:.5rem 1rem;border:1px solid var(--bg-accent);cursor:pointer;`;
+        b.onclick = ()=>{
+          showTime = t;
+          document.querySelectorAll('#timingOptions button')
+            .forEach(x=>{ x.style.background=''; x.style.color=''; });
+          b.style.background='var(--bg-accent)'; b.style.color='#fff';
+        };
+        document.getElementById('timingOptions').appendChild(b);
+      });
+    }
+
+    document.getElementById('proceedBtn').onclick = ()=>{
+      if (needsDateTime) {
+        showDate = document.getElementById('showDate').value;
+        if (!showTime || !showDate) return alert('Please select show timing and date.');
+      }
+      generateSeats();
+    };
+  }
+
+  // generate seat grid
+  function generateSeats() {
+    const cont = document.getElementById('seatContainer');
+    cont.insertAdjacentHTML('beforeend',`
+      <div class="seats" style="display:grid;gap:5px;margin:1rem 0;"></div>
+      <div id="costDiv" style="font-weight:600;">Total: Rs 0</div>
+    `);
+    const grid = cont.querySelector('.seats');
+    let rows, cols;
+    if (currentEventKey==='Top Sport') {
+      rows = Array.from({length:11},(_,i)=>String.fromCharCode(65+i)); cols = 16;
+    } else {
+      rows = ['A','B','C','D','E']; cols = 10;
+    }
+    grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    rows.forEach(r=>{
+      for (let i=1; i<=cols; i++){
+        const btn = document.createElement('button');
+        btn.classList.add('seat');
+        btn.innerText = r + i;
+        btn.style = `padding:.5rem;background:#eee;border:none;cursor:pointer;`;
+        btn.onclick = ()=>{
+          btn.classList.toggle('selected');
+          btn.style.background = btn.classList.contains('selected')?'var(--bg-accent)':'#eee';
+          btn.style.color = btn.classList.contains('selected')?'#fff':'';
+          updateCost();
+        };
+        grid.appendChild(btn);
+      }
+    });
+  }
+
+  // update cost & show payment
+  function updateCost() {
+    const sel = document.querySelectorAll('.seat.selected');
+    const total = sel.length * eventData[currentEventKey].price;
+    document.getElementById('costDiv').innerText = `Total: Rs ${total}`;
+    renderPayment(sel.length);
+  }
+
+  function renderPayment(count) {
+    const icons = {'Net Banking':'fa-university','UPI':'fa-mobile-alt','Credit Card':'fa-credit-card'};
+    const payDiv = document.getElementById('payContainer');
+    payDiv.innerHTML = '';
+    if (!count) return;
+    payDiv.insertAdjacentHTML('beforeend','<h3>Payment</h3>');
+    for (let [m,ic] of Object.entries(icons)) {
+      payDiv.insertAdjacentHTML('beforeend',`
+        <div style="margin:.5rem 0;">
+          <input type="radio" name="payment" id="${m}" value="${m}">
+          <label for="${m}" style="cursor:pointer;">
+            <i class="fa ${ic}"></i> ${m}
+          </label>
+        </div>`);
+    }
+    const btn = document.createElement('button');
+    btn.innerText = 'Pay Now';
+    btn.style = `margin-top:1rem;padding:.5rem 1rem;
+      background:var(--bg-accent);color:#fff;border:none;cursor:pointer;`;
+    btn.onclick = showInvoicePopup;
+    payDiv.appendChild(btn);
+  }
+
+  // invoice popup & PDF
+  async function showInvoicePopup() {
+    const sel = document.querySelector('input[name="payment"]:checked');
+    if (!sel) return alert('Please select a payment method.');
+
+    const d = eventData[currentEventKey];
+    const seats = [...document.querySelectorAll('.seat.selected')].map(x=>x.innerText);
+    const subtotal = seats.length * d.price;
+    const gst = (subtotal * 0.18).toFixed(2);
+    const total = (subtotal + parseFloat(gst)).toFixed(2);
+
+    const invOv = document.createElement('div');
+    invOv.className = 'modal-overlay'; invOv.id = 'invoiceOverlay';
+    invOv.innerHTML = `
+      <div class="modal" style="position:relative;">
+        <button id="invoiceClose" style="position:absolute;top:8px;right:12px;
+          font-size:1.5rem;border:none;background:none;cursor:pointer;">×</button>
+        <div id="invoiceContent" style="padding:1rem;font-family:Roboto,sans-serif;">
+          <h2 style="text-align:center;margin-bottom:1rem;">Payment Receipt</h2>
+          <img id="invoiceImage" src="${d.image}"
+               style="display:block;margin:0 auto 1rem;max-width:200px;border-radius:8px;">
+          <p><strong>Program:</strong> ${d.title}</p>
+          <p><strong>Venue:</strong> ${selectedVenue}</p>
+          <p><strong>Seats:</strong> ${seats.join(', ')}</p>
+          <p><strong>Date:</strong> ${showDate}</p>
+          <p><strong>Time:</strong> ${showTime}</p>
+          <table style="width:100%;border-collapse:collapse;">
+            <colgroup><col style="width:70%"><col style="width:30%"></colgroup>
+            <tr><td style="padding:4px;color:#34495e;">Subtotal</td><td style="padding:4px;text-align:right;color:#34495e;">₹${subtotal.toFixed(2)}</td></tr>
+            <tr><td style="padding:4px;color:#34495e;">GST (18%)</td><td style="padding:4px;text-align:right;color:#34495e;">₹${gst}</td></tr>
+            <tr><th style="padding:4px;color:#34495e;">Total</th><th style="padding:4px;text-align:right;color:#34495e;">₹${total}</th></tr>
+          </table>
+          <p style="font-size:0.9rem;color:#555;margin-bottom:2rem;">Thank you for your purchase.</p>
+          <div style="text-align:center;">
+            <button id="downloadInvoice" style="padding:.75rem 1.5rem;background:var(--bg-accent);color:#fff;border:none;cursor:pointer;">
+              Download PDF
+            </button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(invOv);
+    invOv.style.display = 'flex';
+
+    document.getElementById('invoiceClose').onclick = () => invOv.remove();
+
+    document.getElementById('downloadInvoice').onclick = async () => {
+      await new Promise(r=>{
+        const img = document.getElementById('invoiceImage');
+        img.complete ? r() : img.onload = r;
+      });
+      document.getElementById('invoiceClose').style.display = 'none';
+      document.getElementById('downloadInvoice').style.display = 'none';
+
+      const contentEl = document.getElementById('invoiceContent');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({unit:'pt',format:'a4'});
+      const pageWidth = pdf.internal.pageSize.getWidth() - 40;
+      await pdf.html(contentEl,{
+        callback:doc=>{
+          doc.save('receipt.pdf');
+          invOv.remove();
+          closeModal();
+        },
+        x:20,y:20,width:pageWidth,
+        html2canvas:{useCORS:true,scale:1}
+      });
+    };
+
+    closeModal();
+  }
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Festival Booking</title>
+
+  <!-- Google Font & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://kit.fontawesome.com/a2e0e6f7ec.js" crossorigin="anonymous"></script>
+
+  <!-- html2canvas & jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --accent: #1abc9c;
+      --bg-card: #222;
+      --bg-page: #111;
+      --text-light: #eee;
+      --modal-bg: #fff;
+    }
+    * { box-sizing:border-box; margin:0; padding:0 }
+    body {
+      background: var(--bg-page);
+      color: var(--text-light);
+      font-family: 'Inter', sans-serif;
+    }
+    #backBtn {
+      position: fixed; top:1rem; left:1rem;
+      background: var(--accent); color:#fff;
+      border:none; padding:.5rem 1rem; border-radius:4px;
+      cursor:pointer; z-index:1001;
+    }
+    .page-header {
+      text-align:center; padding:1rem 0 2rem;
+    }
+    .page-header h1 { font-size:1.5rem }
+
+    .grid {
+      display:grid; gap:1.5rem; padding:0 2rem 2rem;
+      grid-template-columns:1fr;
+    }
+    @media(min-width:600px){ .grid { grid-template-columns:repeat(3,1fr) }}
+    @media(min-width:992px){ .grid { grid-template-columns:repeat(4,1fr) }}
+
+    .card {
+      background:var(--bg-card); border-radius:8px;
+      overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,.5);
+      cursor:pointer; transition:transform .3s,box-shadow .3s;
+      position:relative;
+    }
+    .card:hover {
+      transform:translateY(-5px);
+      box-shadow:0 10px 20px rgba(0,0,0,.7);
+    }
+    .card img { width:100%; display:block }
+    .info { padding:1rem; text-align:center }
+    .info h4 { color:#fff; margin-bottom:.5rem }
+    .info p { color:#ccc; font-size:.9rem }
+
+    .overlay {
+      position:fixed; top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.8);
+      display:none; align-items:center; justify-content:center;
+      padding:1rem; overflow-y:auto; z-index:1000;
+    }
+    .modal, .receipt-modal {
+      background:var(--modal-bg); color:#000;
+      border-radius:8px; width:100%; max-width:600px;
+      max-height:90%; overflow-y:auto; position:relative;
+      padding:1.5rem;
+    }
+    .close {
+      position:absolute; top:1rem; right:1rem;
+      border:none; background:none; font-size:1.5rem;
+      cursor:pointer;
+    }
+    .modal h2, .receipt-modal h2 { margin-bottom:1rem }
+    .modal img, .receipt-modal img {
+      display:block; margin:0 auto 1rem; max-width:200px;
+    }
+    table {
+      width:100%; border-collapse:collapse; margin-bottom:1rem;
+    }
+    td {
+      padding:.4rem .6rem; border-bottom:1px solid #ddd;
+    }
+    td:first-child { color:#555; width:35% }
+
+    .btn {
+      padding:.6rem 1.2rem; background:var(--accent);
+      color:#fff; border:none; border-radius:4px;
+      cursor:pointer; font-size:1rem; margin-top:1rem;
+    }
+    #seatGrid {
+      display:grid; gap:4px; margin:1rem 0;
+      grid-template-columns:repeat(12,1fr);
+    }
+    #seatGrid button {
+      padding:.4rem; background:#eee; border:none;
+      border-radius:4px; font-size:.75rem; cursor:pointer;
+    }
+    #seatGrid button.selected {
+      background:var(--accent); color:#fff;
+    }
+    #cost { font-weight:600 }
+  </style>
+</head>
+<body>
+  <button id="backBtn" onclick="location.href='./home.html'">← Back</button>
+  <header class="page-header">
+    <h1>Festival Booking</h1>
+  </header>
+
+  <div class="grid" id="festivalGrid"></div>
+
+  <!-- detail overlay -->
+  <div id="detailOv" class="overlay">
+    <div class="modal" id="detailModal">
+      <button class="close" id="detailClose">&times;</button>
+    </div>
+  </div>
+
+  <script>
+    const detailOv    = document.getElementById('detailOv'),
+          detailModal = document.getElementById('detailModal'),
+          detailClose = document.getElementById('detailClose');
+
+    function lockScroll(){ document.body.style.overflow='hidden'; }
+    function unlockScroll(){ document.body.style.overflow=''; }
+
+    detailClose.onclick = closeDetail;
+    detailOv.onclick    = e => { if(e.target===detailOv) closeDetail(); };
+
+    function openDetail(){
+      detailOv.style.display='flex';
+      lockScroll();
+    }
+    function closeDetail(){
+      detailModal.querySelectorAll('iframe').forEach(el=>el.remove());
+      detailOv.style.display='none';
+      unlockScroll();
+    }
+
+    // 1) Fetch & render
+    fetch('/api/festival')
+      .then(r=>r.json())
+      .then(list=>{
+        const grid = document.getElementById('festivalGrid');
+        list.forEach(f=>{
+          const card = document.createElement('div');
+          card.className='card';
+          card.innerHTML=`
+            <img src="${f.image_url}" alt="">
+            <div class="info">
+              <h4>${f.event_name}</h4>
+              <p>${f.venue}</p>
+              <p>${new Date(f.event_date).toLocaleDateString()} 
+                 @ ${f.start_time.slice(0,5)}–${f.end_time.slice(0,5)}</p>
+            </div>`;
+          card.onclick = ()=>showDetail(f);
+          grid.appendChild(card);
+        });
+      });
+
+    // 2) Detail modal
+    function showDetail(f){
+      detailModal.innerHTML = `<button class="close" id="detailClose">&times;</button>`;
+      document.getElementById('detailClose').onclick = closeDetail;
+
+      const h2=document.createElement('h2');
+      h2.innerText=f.event_name; detailModal.appendChild(h2);
+
+      const img=document.createElement('img');
+      img.src=f.image_url; detailModal.appendChild(img);
+
+      const tbl=document.createElement('table');
+      ['event_name','venue','event_date','start_time','end_time','ticket_price','special_requests']
+        .forEach(key=>{
+          const tr=document.createElement('tr');
+          const val = key==='event_date'
+            ? new Date(f[key]).toLocaleDateString()
+            : f[key];
+          tr.innerHTML=`<td>${key.replace('_',' ')}</td><td>${val}</td>`;
+          tbl.appendChild(tr);
+        });
+      detailModal.appendChild(tbl);
+
+      const btn=document.createElement('button');
+      btn.className='btn'; btn.innerText='Book Tickets';
+      btn.onclick=()=>openSeats(f);
+      detailModal.appendChild(btn);
+
+      openDetail();
+    }
+
+    // 3) Seat & payment
+    function openSeats(f){
+      detailModal.innerHTML = `<button class="close" id="detailClose">&times;</button>`;
+      document.getElementById('detailClose').onclick = closeDetail;
+
+      const h2=document.createElement('h2');
+      h2.innerText='Select Seats'; detailModal.appendChild(h2);
+
+      const grid=document.createElement('div');
+      grid.id='seatGrid';
+      detailModal.appendChild(grid);
+      ['A','B','C','D'].forEach(r=>{
+        for(let i=1;i<=12;i++){
+          const b=document.createElement('button');
+          b.innerText=`${r}${i}`;
+          b.onclick=()=>{ b.classList.toggle('selected'); updateCost(); };
+          grid.appendChild(b);
+        }
+      });
+
+      const costDiv=document.createElement('div');
+      costDiv.id='cost'; costDiv.innerText='Total: Rs 0';
+      detailModal.appendChild(costDiv);
+
+      const pm=document.createElement('div');
+      pm.id='paymentMethods';
+      pm.innerHTML=`<p>Select Payment</p>
+        ${['Net Banking','UPI','Credit Card']
+          .map(x=>`<label><input type="radio" name="pay" value="${x}"/> ${x}</label><br>`)
+          .join('')}`;
+      detailModal.appendChild(pm);
+
+      const payBtn=document.createElement('button');
+      payBtn.className='btn'; payBtn.innerText='Pay Now';
+      payBtn.onclick=()=>{
+        const seats=[...document.querySelectorAll('#seatGrid button.selected')]
+                      .map(b=>b.innerText);
+        if(!seats.length) return alert('Pick seats');
+        if(!document.querySelector('input[name="pay"]:checked'))
+          return alert('Select payment');
+        showReceipt(f, seats);
+      };
+      detailModal.appendChild(payBtn);
+
+      function updateCost(){
+        const cnt=document.querySelectorAll('#seatGrid button.selected').length;
+        costDiv.innerText=`Total: Rs ${(cnt * parseFloat(f.ticket_price)).toFixed(2)}`;
+      }
+    }
+
+    // 4) Receipt + PDF
+    async function showReceipt(f, seats){
+      closeDetail();
+
+      const ov2=document.createElement('div');
+      ov2.className='overlay'; ov2.style.display='flex';
+      document.body.appendChild(ov2);
+      lockScroll();
+
+      const rm=document.createElement('div');
+      rm.className='receipt-modal';
+      rm.innerHTML=`
+        <button class="close" id="recClose">&times;</button>
+        <div style="padding:1rem;color:#000;font-family:'Inter',sans-serif;">
+          <h2>Receipt</h2>
+          <img src="${f.image_url}" style="max-width:200px;border-radius:6px;margin-bottom:1rem;">
+          <p><strong>Event:</strong> ${f.event_name}</p>
+          <p><strong>Venue:</strong> ${f.venue}</p>
+          <p><strong>Date:</strong> ${new Date(f.event_date).toLocaleDateString()}</p>
+          <p><strong>Time:</strong> ${f.start_time.slice(0,5)}–${f.end_time.slice(0,5)}</p>
+          <p><strong>Seats:</strong> ${seats.join(', ')}</p>
+          <p><strong>Amount:</strong> ₹${(seats.length * parseFloat(f.ticket_price)).toFixed(2)}</p>
+          <div style="text-align:center;margin-top:1rem;">
+            <button id="download" class="btn">Download PDF</button>
+          </div>
+        </div>`;
+      ov2.appendChild(rm);
+
+      rm.querySelector('#recClose').onclick=()=>{
+        document.body.removeChild(ov2);
+        unlockScroll();
+      };
+      rm.querySelector('#download').onclick=async()=>{
+        await new Promise(r=>{
+          const img=rm.querySelector('img');
+          img.complete? r(): img.onload=r;
+        });
+        const { jsPDF } = window.jspdf;
+        const pdf=new jsPDF({unit:'pt',format:'a4'});
+        const contentEl=rm.querySelector('div');
+        await pdf.html(contentEl,{
+          callback:doc=>doc.save('festival_receipt.pdf'),
+          x:20,y:20,
+          width:pdf.internal.pageSize.getWidth()-40,
+          html2canvas:{useCORS:true}
+        });
+        document.body.removeChild(ov2);
+        unlockScroll();
+      };
+    }
+  </script>
+</body>
+</html>

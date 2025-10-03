@@ -1,0 +1,416 @@
+<!-- movies.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cinema Listings</title>
+
+  <!-- Google Font & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://kit.fontawesome.com/a2e0e6f7ec.js" crossorigin="anonymous"></script>
+
+  <!-- html2canvas & jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --accent: #1abc9c;
+      --bg-card: #222;
+      --bg-page: #111;
+      --text-light: #eee;
+      --modal-bg: #fff;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      background: var(--bg-page);
+      color: var(--text-light);
+      font-family: 'Inter', sans-serif;
+    }
+    /* BACK BUTTON */
+    #backBtn {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 1001;
+    }
+    /* HEADER */
+    .page-header {
+      text-align: center;
+      padding: 1rem 0 2rem;
+    }
+    .page-header h1 {
+      color: var(--text-light);
+      font-size: 1.5rem;
+    }
+    /* GRID */
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+      padding: 0 2rem 2rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 600px) {
+      .grid { grid-template-columns: repeat(3,1fr); }
+    }
+    @media (min-width: 992px) {
+      .grid { grid-template-columns: repeat(4,1fr); }
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,.5);
+      cursor: pointer;
+      transition: transform .3s, box-shadow .3s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,.7);
+    }
+    .card img {
+      width: 100%;
+      display: block;
+    }
+    .info {
+      padding: 1rem;
+      text-align: center;
+    }
+    .info h4 { margin-bottom: .5rem; color: #fff; }
+    .info p { color: #ccc; font-size: .9rem; margin-bottom: .25rem; }
+    .rating-bar {
+      position: absolute;
+      bottom: 8px; left: 8px;
+      background: rgba(0,0,0,0.7);
+      padding: .3rem .6rem;
+      border-radius: 6px;
+      font-size: .85rem;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      color: #ffdd57;
+    }
+    .rating-bar span { color: #bbb; font-size: .75rem; }
+
+    /* OVERLAY & MODAL */
+    .overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .modal, .receipt-modal {
+      background: var(--modal-bg);
+      color: #000;
+      border-radius: 8px;
+      width: 100%; max-width: 600px;
+      max-height: 90%; overflow-y: auto;
+      position: relative; padding: 1.5rem;
+    }
+    .modal .close, .receipt-modal .close {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      border: none; background: none;
+      font-size: 1.5rem; cursor: pointer;
+    }
+    .modal h2, .receipt-modal h2 { margin-bottom: 1rem; }
+    .modal iframe {
+      width: 100%; height: 250px;
+      border: none; margin-bottom: 1rem;
+    }
+    .details-table {
+      width: 100%; border-collapse: collapse; margin-bottom: 1rem;
+    }
+    .details-table td {
+      padding: .4rem .6rem; border-bottom: 1px solid #ddd;
+    }
+    .details-table td:first-child { color: #555; width: 35%; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block; margin-bottom: .3rem; color: #333;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%; padding: .5rem;
+      border: 1px solid #ccc; border-radius: 4px;
+    }
+    #seatGrid {
+      display: grid; gap: 4px; margin: 1rem 0;
+      grid-template-columns: repeat(8,1fr);
+    }
+    #seatGrid button {
+      padding: .5rem; background: #eee; border: none;
+      border-radius: 4px; font-size: .85rem; cursor: pointer;
+    }
+    #seatGrid button.selected {
+      background: var(--accent); color: #fff;
+    }
+    .btn {
+      padding: .6rem 1.2rem;
+      background: var(--accent);
+      color: #fff;
+      border: none; border-radius: 4px;
+      cursor: pointer; font-size: 1rem;
+    }
+    #cost { font-weight: 600; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <button id="backBtn" onclick="location.href='./home.html'">← Back</button>
+  <header class="page-header">
+    <h1>Movies In Bangalore</h1>
+  </header>
+
+  <div class="grid" id="movieGrid"></div>
+
+  <!-- detail overlay -->
+  <div id="detailOv" class="overlay">
+    <div class="modal" id="detailModal">
+      <button class="close" id="detailClose">&times;</button>
+    </div>
+  </div>
+
+  <!-- receipt overlay (will be created dynamically) -->
+
+  <script>
+    const detailOv = document.getElementById('detailOv');
+    const detailModal = document.getElementById('detailModal');
+    const detailClose = document.getElementById('detailClose');
+
+    function lockScroll() { document.body.style.overflow = 'hidden'; }
+    function unlockScroll() { document.body.style.overflow = ''; }
+
+    function openDetail() {
+      detailOv.style.display = 'flex';
+      lockScroll();
+    }
+    function closeDetail() {
+      // stop YouTube
+      const ifr = detailModal.querySelector('iframe');
+      if (ifr) ifr.src = '';
+      detailOv.style.display = 'none';
+      unlockScroll();
+    }
+    detailClose.onclick = closeDetail;
+    detailOv.onclick = e => { if (e.target === detailOv) closeDetail(); };
+
+    // 1) Render cards
+    fetch('/api/movies')
+      .then(r=>r.json())
+      .then(list=>{
+        const grid = document.getElementById('movieGrid');
+        list.forEach(m=>{
+          const votes = Math.floor(1000+Math.random()*20000);
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <img src="${m.image_url}" alt="">
+            <div class="rating-bar">
+              <i class="fa fa-star"></i>${m.ratings}<span>${votes} Votes</span>
+            </div>
+            <div class="info">
+              <h4>${m.movie_name}</h4>
+              <p>${m.language}</p>
+              <p>${m.genere}</p>
+            </div>`;
+          card.onclick = ()=>showDetails(m);
+          grid.appendChild(card);
+        });
+      });
+
+    // 2) Show details
+    function showDetails(m) {
+      detailModal.innerHTML = `<button class="close" id="detailClose">&times;</button>`;
+      document.getElementById('detailClose').onclick = closeDetail;
+
+      const h2 = document.createElement('h2');
+      h2.innerText = m.movie_name; detailModal.appendChild(h2);
+
+      const embed = m.movie_trailer.includes('watch?v=')
+        ? m.movie_trailer.replace('watch?v=', 'embed/')
+        : m.movie_trailer;
+      const iframe = document.createElement('iframe');
+      iframe.src = embed; iframe.allowFullscreen = true;
+      detailModal.appendChild(iframe);
+
+      const tbl = document.createElement('table');
+      tbl.className = 'details-table';
+      ['movie_name','language','Director','cast','duraction','genere','ratings']
+        .forEach(key=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${key.replace('_',' ')}</td><td>${m[key]}</td>`;
+          tbl.appendChild(tr);
+        });
+      detailModal.appendChild(tbl);
+
+      const btn = document.createElement('button');
+      btn.id = 'bookBtn'; btn.className = 'btn'; btn.innerText = 'Book Now';
+      btn.onclick = ()=>startBooking(m);
+      detailModal.appendChild(btn);
+
+      openDetail();
+    }
+
+    // 3) Booking
+    function startBooking(m) {
+      detailModal.innerHTML = `<button class="close" id="detailClose">&times;</button>`;
+      document.getElementById('detailClose').onclick = closeDetail;
+
+      const h2 = document.createElement('h2');
+      h2.innerText = `Book: ${m.movie_name}`; detailModal.appendChild(h2);
+
+      // theatre/time/date selectors
+      const theatres = ['Swapna Theatre','Govardhan Theatre','Inox Mall'];
+      const fg1 = document.createElement('div'); fg1.className='form-group';
+      fg1.innerHTML = `<label>Theatre</label>
+        <select id="theatre">${theatres.map(t=>`<option>${t}</option>`).join('')}</select>`;
+      detailModal.appendChild(fg1);
+
+      const times = ['Morning','Afternoon','Evening','Night'];
+      const fg2 = document.createElement('div'); fg2.className='form-group';
+      fg2.innerHTML = `<label>Show Timing</label>
+        <select id="showTime">${times.map(t=>`<option>${t}</option>`).join('')}</select>`;
+      detailModal.appendChild(fg2);
+
+      const fg3 = document.createElement('div'); fg3.className='form-group';
+      const now = new Date(), d=String(now.getDate()).padStart(2,'0'),
+            mth=String(now.getMonth()+1).padStart(2,'0'), y=now.getFullYear();
+      const mx=new Date(); mx.setDate(now.getDate()+5);
+      const d2=String(mx.getDate()).padStart(2,'0'),
+            m2=String(mx.getMonth()+1).padStart(2,'0'), y2=mx.getFullYear();
+      fg3.innerHTML = `<label>Show Date</label>
+        <input type="date" id="showDate" min="${y}-${mth}-${d}" max="${y2}-${m2}-${d2}">`;
+      detailModal.appendChild(fg3);
+
+      const btn = document.createElement('button');
+      btn.className='btn'; btn.innerText='Proceed';
+      btn.onclick = ()=>{
+        const t=document.getElementById('theatre').value,
+              s=document.getElementById('showTime').value,
+              dt=document.getElementById('showDate').value;
+        if(!t||!s||!dt) return alert('Select all fields');
+        chooseSeats(m,t,s,dt);
+      };
+      detailModal.appendChild(btn);
+    }
+
+    // 4) Seats & payment
+    function chooseSeats(m,theatre,time,date) {
+      detailModal.innerHTML = `<button class="close" id="detailClose">&times;</button>`;
+      document.getElementById('detailClose').onclick = closeDetail;
+
+      const h2=document.createElement('h2');
+      h2.innerText='Select Seats'; detailModal.appendChild(h2);
+
+      const grid=document.createElement('div'); grid.id='seatGrid';
+      detailModal.appendChild(grid);
+      for(let r of ['A','B','C','D','E'])
+        for(let i=1;i<=8;i++){
+          const b=document.createElement('button');
+          b.innerText=`${r}${i}`;
+          b.onclick=()=>{
+            b.classList.toggle('selected');
+            updateCost();
+          };
+          grid.appendChild(b);
+        }
+
+      const costDiv=document.createElement('div');
+      costDiv.id='cost'; costDiv.innerText='Total: Rs 0';
+      detailModal.appendChild(costDiv);
+
+      const pm=document.createElement('div'); pm.id='paymentMethods';
+      pm.innerHTML=`<p>Select Payment</p>
+        ${['Net Banking','UPI','Credit Card']
+           .map(x=>`<label><input type="radio" name="pay" value="${x}"/> ${x}</label><br>`)
+           .join('')}`;
+      detailModal.appendChild(pm);
+
+      const payBtn=document.createElement('button');
+      payBtn.className='btn'; payBtn.innerText='Pay Now';
+      payBtn.onclick=()=>{
+        const seats=[...document.querySelectorAll('#seatGrid button.selected')]
+                      .map(b=>b.innerText);
+        if(!seats.length) return alert('Pick seats');
+        if(!document.querySelector('input[name="pay"]:checked'))
+          return alert('Select payment');
+        showReceipt(m,theatre,time,date,seats);
+      };
+      detailModal.appendChild(payBtn);
+
+      function updateCost(){
+        const cnt=document.querySelectorAll('#seatGrid button.selected').length;
+        costDiv.innerText=`Total: Rs ${cnt*100}`;
+      }
+    }
+
+    // 5) Receipt + PDF
+    function showReceipt(m,theatre,time,date,seats) {
+      // close detail overlay
+      closeDetail();
+
+      const ov2 = document.createElement('div');
+      ov2.className='overlay';
+      ov2.style.display='flex';
+      document.body.appendChild(ov2);
+      lockScroll();
+
+      const rm = document.createElement('div');
+      rm.className='receipt-modal';
+      rm.innerHTML=`
+        <button class="close" id="recClose">&times;</button>
+        <div style="padding:1rem;font-family:'Inter',sans-serif;color:#000;">
+          <h2>Receipt</h2>
+          <img src="${m.image_url}" style="max-width:200px;border-radius:6px;margin-bottom:1rem;">
+          <p><strong>Movie:</strong> ${m.movie_name}</p>
+          <p><strong>Theatre:</strong> ${theatre}</p>
+          <p><strong>Seats:</strong> ${seats.join(', ')}</p>
+          <p><strong>Date:</strong> ${date}</p>
+          <p><strong>Time:</strong> ${time}</p>
+          <p><strong>Amount:</strong> ₹${seats.length*100}</p>
+          <div style="text-align:center;margin-top:1rem;">
+            <button id="download" class="btn">Download PDF</button>
+          </div>
+        </div>`;
+      ov2.appendChild(rm);
+
+      rm.querySelector('#recClose').onclick = () => {
+        document.body.removeChild(ov2);
+        unlockScroll();
+      };
+
+      rm.querySelector('#download').onclick = async () => {
+        await new Promise(r=>{
+          const img=rm.querySelector('img');
+          img.complete? r(): img.onload=r;
+        });
+        const { jsPDF } = window.jspdf;
+        const pdf=new jsPDF({unit:'pt',format:'a4'});
+        const contentEl=rm.querySelector('div');
+        await pdf.html(contentEl,{
+          callback:doc=>doc.save('receipt.pdf'),
+          x:20,y:20,
+          width:pdf.internal.pageSize.getWidth()-40,
+          html2canvas:{useCORS:true}
+        });
+        document.body.removeChild(ov2);
+        unlockScroll();
+      };
+    }
+  </script>
+</body>
+</html>
